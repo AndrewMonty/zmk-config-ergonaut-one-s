@@ -1,0 +1,13 @@
+services:
+  firmware:
+    build: .
+    environment:
+      ZMK_UPDATE: ${ZMK_UPDATE:-0}
+    volumes:
+      - zmk-workspace:/workspace
+      - ./config:/workspace/config:ro
+      - ./build.yaml:/workspace/build.yaml:ro
+      - ./firmware:/output
+
+volumes:
+  zmk-workspace:

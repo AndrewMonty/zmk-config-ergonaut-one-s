@@ -38,6 +38,41 @@ You have two options on how to configure your desired keymap:
 3. Go to `Actions` tab in your Github repository, locate the latest build and wait for it to complete.
 4. Grab the `firmware.zip` archive
 
+### How to build locally?
+
+Install and start Docker Desktop (or another Docker-compatible runtime with
+Compose), then run this from the repository root:
+
+```sh
+docker compose run --build --rm firmware
+```
+
+The container initializes west, downloads the ZMK version and Ergonaut module
+specified in `config/west.yml`, and builds every entry in `build.yaml`, just like
+GitHub Actions. This includes both regular halves, both Studio variants, and
+the settings-reset firmware. The resulting `.uf2` files are written to
+`firmware/`, using the same names as the GitHub artifacts.
+
+Edit `config/ergonaut_one_s.keymap` or `config/ergonaut_one_s.conf` and run the
+same command again to rebuild. Dependencies and separate build caches for each
+target persist in a Docker volume; no commits or pushes are required. The
+`firmware/` output directory is ignored by Git.
+
+The first run downloads the toolchain image and dependencies and takes longer.
+This setup uses ZMK v0.3's development image. Docker selects the image for your
+machine's architecture, including ARM64 on Apple Silicon Macs.
+
+Dependencies update automatically when `config/west.yml` changes. To explicitly
+refresh dependencies (including the Ergonaut module's `main` branch), run:
+
+```sh
+ZMK_UPDATE=1 docker compose run --build --rm firmware
+```
+
+Flash the regular left/right files for ordinary keymap changes. The Studio
+variants are alternatives; the settings-reset image is for deliberately
+clearing saved settings, not for normal updates.
+
 ### How to flash the keyboard?
 
 1. Obtain `firmware.zip`
